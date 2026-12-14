@@ -56,6 +56,7 @@ class GameBarService : Hilt_GameBarService() {
     @Inject lateinit var screenUtils: ScreenUtils
     @Inject lateinit var danmakuService: DanmakuService
     @Inject lateinit var fpsRecorder: FpsRecorder
+    @Inject lateinit var voiceChangerController: VoiceChangerController
 
     private val wm by lazy { getSystemService(WINDOW_SERVICE) as WindowManager }
     private val handler by lazy { Handler(Looper.getMainLooper()) }
@@ -142,6 +143,7 @@ class GameBarService : Hilt_GameBarService() {
                     rootPanelView.fadeIn()
                 }
             } else {
+                voiceChangerController.stopMicPreview()
                 if (safeAttached(::rootPanelView.isInitialized, rootPanelView)) {
                     rootPanelView.fadeOut {
                         rootPanelView.visibility = View.INVISIBLE
@@ -263,6 +265,7 @@ class GameBarService : Hilt_GameBarService() {
 
     fun onGameLeave() {
         // The game is going away: finish and save any running FPS recording right now.
+        voiceChangerController.stopMicPreview()
         fpsRecorder.stop(blocking = true)
         shouldClose = true
         handler.removeCallbacksAndMessages(null)

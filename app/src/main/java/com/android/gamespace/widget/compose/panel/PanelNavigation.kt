@@ -15,6 +15,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.android.gamespace.R
 
+enum class PanelDestination {
+    MAIN,
+    TILE_EDITOR,
+    VOICE_CHANGER,
+}
+
 @Composable
 fun PanelNavigationArrow(
     expanded: Boolean,

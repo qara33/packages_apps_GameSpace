@@ -10,6 +10,7 @@ import com.android.gamespace.utils.FpsRecorder
 import com.android.gamespace.utils.TaskFpsMonitor
 import com.android.gamespace.utils.GameModeUtils
 import com.android.gamespace.utils.ScreenUtils
+import com.android.gamespace.utils.VoiceChangerController
 
 
 @EntryPoint
@@ -22,4 +23,5 @@ interface ServiceViewEntryPoint {
     fun gameModeUtils(): GameModeUtils
     fun fpsRecorder(): FpsRecorder
     fun taskFpsMonitor(): TaskFpsMonitor
+    fun voiceChangerController(): VoiceChangerController
 }

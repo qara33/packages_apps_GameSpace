@@ -10,8 +10,12 @@ import com.android.gamespace.widget.tiles.TileType
 fun GameSpaceTilePage(
     tiles: List<TileType>,
     modifier: Modifier = Modifier,
+    onTileClickOverride: ((TileType) -> Boolean)? = null,
 ) {
     Box(modifier = modifier.fillMaxSize()) {
-        GameSpaceTileGrid(tiles = tiles)
+        GameSpaceTileGrid(
+            tiles = tiles,
+            onTileClickOverride = onTileClickOverride,
+        )
     }
 }

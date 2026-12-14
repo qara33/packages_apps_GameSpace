@@ -274,4 +274,20 @@
 
    <!-- Other Features -->
    <string name="other_feature_category">Other Features</string>
+
+   <!-- Voice Changer -->
+   <string name="voice_changer_title">Voice Changer</string>
+   <string name="voice_changer_off">Off</string>
+   <string name="voice_preset_original">Original</string>
+   <string name="voice_preset_girl">Girl</string>
+   <string name="voice_preset_woman">Woman</string>
+   <string name="voice_preset_man">Man</string>
+   <string name="voice_preset_robot">Robot</string>
+   <string name="voice_preset_cartoon">Cartoon</string>
+   <string name="voice_changer_test_mic">Test Mic (10s)</string>
+   <string name="voice_changer_testing_mic">Testing… %1$ds</string>
+   <string name="voice_changer_reset">Reset</string>
+   <string name="voice_changer_remember_title">Remember voice preset</string>
+   <string name="voice_changer_remember_summary">Automatically restore each game\'s last selected voice preset</string>
+   <string name="per_app_voice_preset_title">Default voice preset</string>
 </resources>

@@ -40,11 +40,13 @@ import javax.inject.Inject
 
 import com.android.gamespace.R
 import com.android.gamespace.data.AppSettings
+import com.android.gamespace.utils.VoiceChangerController
 
 @ServiceScoped
 class CallListener @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val appSettings: AppSettings
+    private val appSettings: AppSettings,
+    private val voiceChangerController: VoiceChangerController
 ) {
 
     private val audioManager = context.getSystemService(AudioManager::class.java)!!
@@ -100,6 +102,7 @@ class CallListener @Inject constructor(
     }
 
     private fun handleOffhookState() {
+        voiceChangerController.pauseForCall()
         if (callsMode == 2) return
         if (isHeadsetPluggedIn()) {
             audioManager.isSpeakerphoneOn = false
@@ -118,6 +121,7 @@ class CallListener @Inject constructor(
     }
 
     private fun handleIdleState() {
+        voiceChangerController.resumeAfterCall()
         if (callsMode == 2) return
         audioManager.mode = previousAudioMode
         AudioSystem.setForceUse(

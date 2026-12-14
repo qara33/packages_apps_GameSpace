@@ -81,4 +81,22 @@
         <item>2</item>
         <item>3</item>
     </string-array>
+
+    <string-array name="per_app_voice_preset_entries" translatable="false">
+        <item>@string/voice_preset_original</item>
+        <item>@string/voice_preset_girl</item>
+        <item>@string/voice_preset_woman</item>
+        <item>@string/voice_preset_man</item>
+        <item>@string/voice_preset_robot</item>
+        <item>@string/voice_preset_cartoon</item>
+    </string-array>
+
+    <string-array name="per_app_voice_preset_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+    </string-array>
 </resources>

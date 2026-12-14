@@ -33,6 +33,7 @@ fun PanelContent(
     onToggleAutoBrightness: () -> Unit,
     onCycleRingerMode: () -> Unit,
     nowPlaying: NowPlayingController,
+    onOpenVoiceChanger: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -61,6 +62,14 @@ fun PanelContent(
 
         GameSpaceTilePager(
             selectedTiles = selectedTiles,
+            onTileClickOverride = { type ->
+                if (type == com.android.gamespace.widget.tiles.TileType.VOICE_CHANGER) {
+                    onOpenVoiceChanger()
+                    true
+                } else {
+                    false
+                }
+            },
             modifier = Modifier
                 .padding(top = if (landscape) 4.dp else 8.dp)
                 .height(120.dp),

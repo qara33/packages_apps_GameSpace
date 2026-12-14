@@ -23,8 +23,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.gamespace.data.AppSettings
+import com.android.gamespace.utils.di.ServiceViewEntryPoint
+import com.android.gamespace.utils.entryPointOf
 import com.android.gamespace.widget.NowPlayingController
 import com.android.gamespace.widget.compose.editor.PanelTileEditor
+import com.android.gamespace.widget.compose.voice.VoiceChangerView
 
 @Composable
 fun GameSpacePanel(
@@ -32,8 +35,11 @@ fun GameSpacePanel(
     modifier: Modifier = Modifier,
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
+    val voiceChangerController = remember(context) {
+        context.entryPointOf<ServiceViewEntryPoint>().voiceChangerController()
+    }
     var selectedTiles by remember { mutableStateOf(appSettings.selectedTiles) }
-    var editing by rememberSaveable { mutableStateOf(false) }
+    var destination by rememberSaveable { mutableStateOf(PanelDestination.MAIN) }
 
     LifecycleStartEffect(appSettings) {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
@@ -74,42 +80,61 @@ fun GameSpacePanel(
                 .padding(horizontal = 12.dp, vertical = 16.dp),
         ) {
             PanelHeader(
-                editing = editing,
-                onToggleEdit = { editing = !editing },
+                editing = destination != PanelDestination.MAIN,
+                onToggleEdit = {
+                    if (destination == PanelDestination.VOICE_CHANGER) {
+                        voiceChangerController.stopMicPreview()
+                    }
+                    destination = if (destination == PanelDestination.MAIN) {
+                        PanelDestination.TILE_EDITOR
+                    } else {
+                        PanelDestination.MAIN
+                    }
+                },
             )
 
             AnimatedContent(
-                targetState = editing,
+                targetState = destination,
                 label = "panel-mode",
                 transitionSpec = { fadeIn() togetherWith fadeOut() },
-            ) { isEditing ->
-                if (isEditing) {
-                    PanelTileEditor(
-                        selectedTiles = selectedTiles,
-                        onSelectedTilesChange = { tiles ->
-                            selectedTiles = tiles
-                            appSettings.selectedTiles = tiles
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp)
-                            .heightIn(min = 240.dp, max = 360.dp),
-                    )
-                } else {
-                    PanelContent(
-                        selectedTiles = selectedTiles,
-                        controlsState = controlsState,
-                        nowPlayingState = nowPlayingState,
-                        onBrightnessChange = systemState::setBrightness,
-                        onBrightnessDragStart = systemState::beginBrightnessDrag,
-                        onBrightnessDragEnd = systemState::endBrightnessDrag,
-                        onVolumeChange = systemState::setVolume,
-                        onVolumeDragStart = systemState::beginVolumeDrag,
-                        onVolumeDragEnd = systemState::endVolumeDrag,
-                        onToggleAutoBrightness = systemState::toggleAutoBrightness,
-                        onCycleRingerMode = systemState::cycleRingerMode,
-                        nowPlaying = nowPlaying,
-                    )
+            ) { currentDestination ->
+                when (currentDestination) {
+                    PanelDestination.TILE_EDITOR -> {
+                        PanelTileEditor(
+                            selectedTiles = selectedTiles,
+                            onSelectedTilesChange = { tiles ->
+                                selectedTiles = tiles
+                                appSettings.selectedTiles = tiles
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp)
+                                .heightIn(min = 240.dp, max = 360.dp),
+                        )
+                    }
+                    PanelDestination.VOICE_CHANGER -> {
+                        VoiceChangerView(
+                            controller = voiceChangerController,
+                            onBack = { destination = PanelDestination.MAIN },
+                        )
+                    }
+                    PanelDestination.MAIN -> {
+                        PanelContent(
+                            selectedTiles = selectedTiles,
+                            controlsState = controlsState,
+                            nowPlayingState = nowPlayingState,
+                            onBrightnessChange = systemState::setBrightness,
+                            onBrightnessDragStart = systemState::beginBrightnessDrag,
+                            onBrightnessDragEnd = systemState::endBrightnessDrag,
+                            onVolumeChange = systemState::setVolume,
+                            onVolumeDragStart = systemState::beginVolumeDrag,
+                            onVolumeDragEnd = systemState::endVolumeDrag,
+                            onToggleAutoBrightness = systemState::toggleAutoBrightness,
+                            onCycleRingerMode = systemState::cycleRingerMode,
+                            nowPlaying = nowPlaying,
+                            onOpenVoiceChanger = { destination = PanelDestination.VOICE_CHANGER },
+                        )
+                    }
                 }
             }
         }

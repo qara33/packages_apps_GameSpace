@@ -29,6 +29,7 @@ import com.android.gamespace.utils.FpsRecorder
 import com.android.gamespace.utils.GameModeUtils
 import com.android.gamespace.utils.ScreenUtils
 import com.android.gamespace.utils.TaskFpsMonitor
+import com.android.gamespace.utils.VoiceChangerController
 import javax.inject.Singleton
 
 
@@ -72,4 +73,11 @@ object MainModule {
         systemSettings: SystemSettings,
         gson: Gson
     ) = GameSession(context, appSettings, systemSettings, gson)
+
+    @Provides
+    @Singleton
+    fun provideVoiceChangerController(
+        @ApplicationContext context: Context,
+        appSettings: AppSettings
+    ) = VoiceChangerController(context, appSettings)
 }

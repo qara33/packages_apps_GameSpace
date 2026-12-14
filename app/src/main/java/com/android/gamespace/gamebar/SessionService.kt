@@ -36,6 +36,7 @@ import com.android.gamespace.data.SystemSettings
 import com.android.gamespace.display.DisplayEnhancer
 import com.android.gamespace.utils.GameModeUtils
 import com.android.gamespace.utils.ScreenUtils
+import com.android.gamespace.utils.VoiceChangerController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -64,6 +65,9 @@ class SessionService : Hilt_SessionService() {
 
     @Inject
     lateinit var displayEnhancer: DisplayEnhancer
+
+    @Inject
+    lateinit var voiceChangerController: VoiceChangerController
 
     private val scope = CoroutineScope(Job() + Dispatchers.IO)
     private var isRunning = false
@@ -150,6 +154,7 @@ class SessionService : Hilt_SessionService() {
 
         restoreAutoDnd()
         displayEnhancer.stopSession()
+        voiceChangerController.onGameStop()
         session.unregister()
         gameModeUtils.unbind()
         screenUtils.unbind()
@@ -199,6 +204,7 @@ class SessionService : Hilt_SessionService() {
                 applyGameModeConfig(app)
                 applyAutoDnd()
                 displayEnhancer.startSession()
+                voiceChangerController.onGameStart(app)
                 gameBar.onGameStart()
                 screenUtils.stayAwake = appSettings.stayAwake
                 screenUtils.lockGesture = appSettings.lockGesture

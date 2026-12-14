@@ -30,6 +30,7 @@ import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import com.android.gamespace.R
 import com.android.gamespace.data.AppSettings
+import com.android.gamespace.data.VoicePreset
 import com.android.gamespace.display.DisplayEnhancerActivity
 import com.android.gamespace.display.displayEnhancer
 import com.android.gamespace.utils.FpsRecorder
@@ -37,9 +38,14 @@ import com.android.gamespace.utils.GameModeUtils.Companion.describeGameMode
 import com.android.gamespace.utils.di.ServiceViewEntryPoint
 import com.android.gamespace.utils.entryPointOf
 import com.android.gamespace.widget.tiles.TileType
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 data class TileUiState(
     @StringRes val titleRes: Int,
@@ -228,6 +234,47 @@ private class DisplayEnhancerTileController(
     }
 }
 
+private class VoiceChangerTileController(
+    context: Context,
+    type: TileType,
+) : BaseTileController(context, type) {
+
+    private val controller by lazy {
+        context.entryPointOf<ServiceViewEntryPoint>().voiceChangerController()
+    }
+    private var collectJob: Job? = null
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    override fun start() {
+        collectJob?.cancel()
+        collectJob = scope.launch {
+            controller.activePreset.collect { preset ->
+                val summary = if (preset.isActive) {
+                    context.getString(preset.labelRes)
+                } else {
+                    context.getString(R.string.voice_changer_off)
+                }
+                publish(summary, preset.isActive)
+            }
+        }
+    }
+
+    override fun stop() {
+        collectJob?.cancel()
+        collectJob = null
+    }
+
+    override fun toggle() {
+        val entries = VoicePreset.entries
+        val next = entries[(controller.activePreset.value.ordinal + 1) % entries.size]
+        controller.setPreset(next)
+    }
+
+    override fun longPress() {
+        controller.resetToOriginal(persist = true)
+    }
+}
+
 private class PrivateDnsTileController(
     context: Context,
     type: TileType,
@@ -399,6 +446,7 @@ object TileControllerFactory {
                 context, type, appSettings, AppSettings.KEY_DANMAKU_NOTIFICATION_MODE,
                 { it.danmakuNotification }, { gameSession.setDanmakuNotification(it) },
             )
+            TileType.VOICE_CHANGER -> VoiceChangerTileController(context, type)
         }
     }
 

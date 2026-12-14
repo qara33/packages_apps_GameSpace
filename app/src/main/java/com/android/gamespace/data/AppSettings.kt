@@ -111,6 +111,17 @@ class AppSettings @Inject constructor(private val context: Context) {
         get() = db.getString(KEY_DISPLAY_CUSTOM_PRESETS, "") ?: ""
         set(value) = db.edit().putString(KEY_DISPLAY_CUSTOM_PRESETS, value).apply()
 
+    var rememberVoicePreset: Boolean
+        get() = db.getBoolean(KEY_REMEMBER_VOICE_PRESET, true)
+        set(value) = db.edit().putBoolean(KEY_REMEMBER_VOICE_PRESET, value).apply()
+
+    fun getVoicePresetFor(packageName: String): Int =
+        db.getInt("$KEY_VOICE_PRESET_PREFIX$packageName", VoicePreset.ORIGINAL.id)
+
+    fun setVoicePresetFor(packageName: String, presetId: Int) {
+        db.edit().putInt("$KEY_VOICE_PRESET_PREFIX$packageName", presetId).apply()
+    }
+
     companion object {
         const val KEY_AUTO_BRIGHTNESS_DISABLE = "gamespace_auto_brightness_disabled"
         const val KEY_3SCREENSHOT_DISABLE = "gamespace_tfgesture_disabled"
@@ -125,9 +136,11 @@ class AppSettings @Inject constructor(private val context: Context) {
         const val KEY_BAR_AUTO_HIDE_DELAY = "gamespace_bar_auto_hide_delay_sec"
         const val DEFAULT_BAR_AUTO_HIDE_DELAY_SEC = 5
         const val KEY_SELECTED_TILES = "gamespace_selected_tiles"
-        const val DEFAULT_TILES = "game_mode,fps_info,fps_record,stay_awake,lock_gesture,wifi,dnd,mobile_data,airplane_mode"
+        const val DEFAULT_TILES = "game_mode,fps_info,fps_record,voice_changer,stay_awake,lock_gesture,wifi,dnd,mobile_data,airplane_mode"
         const val KEY_DISPLAY_PRESET = "gamespace_display_preset"
         const val KEY_DISPLAY_CUSTOM_PRESETS = "gamespace_display_custom_presets"
         const val DEFAULT_DISPLAY_PRESET = "standard"
+        const val KEY_REMEMBER_VOICE_PRESET = "gamespace_remember_voice_preset"
+        const val KEY_VOICE_PRESET_PREFIX = "gamespace_voice_preset_"
     }
 }

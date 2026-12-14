@@ -52,6 +52,7 @@ import androidx.compose.ui.platform.LocalContext
 fun GameSpaceTileItem(
     type: TileType,
     modifier: Modifier = Modifier,
+    onClickOverride: (() -> Boolean)? = null,
 ) {
     val context = LocalContext.current
     val controller = remember(type) { TileControllerFactory.create(context, type) }
@@ -143,7 +144,11 @@ fun GameSpaceTileItem(
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
-                onClick = controller::toggle,
+                onClick = {
+                    if (onClickOverride?.invoke() != true) {
+                        controller.toggle()
+                    }
+                },
                 onLongClick = controller::longPress,
             ),
         shape = tileShape,
@@ -187,6 +192,7 @@ fun GameSpaceTileItem(
 fun GameSpaceTileGrid(
     tiles: List<TileType>,
     modifier: Modifier = Modifier,
+    onTileClickOverride: ((TileType) -> Boolean)? = null,
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         tiles.chunked(2).forEach { rowTiles ->
@@ -199,6 +205,7 @@ fun GameSpaceTileGrid(
                         GameSpaceTileItem(
                             type = tile,
                             modifier = Modifier.weight(1f),
+                            onClickOverride = onTileClickOverride?.let { override -> { override(tile) } },
                         )
                     }
                 }

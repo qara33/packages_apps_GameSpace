@@ -250,4 +250,20 @@
 
     <!-- Other Features -->
     <string name="other_feature_category">Fitur Lainnya</string>
+
+    <!-- Voice Changer -->
+    <string name="voice_changer_title">Pengubah Suara</string>
+    <string name="voice_changer_off">Mati</string>
+    <string name="voice_preset_original">Asli</string>
+    <string name="voice_preset_girl">Gadis</string>
+    <string name="voice_preset_woman">Wanita</string>
+    <string name="voice_preset_man">Pria</string>
+    <string name="voice_preset_robot">Robot</string>
+    <string name="voice_preset_cartoon">Kartun</string>
+    <string name="voice_changer_test_mic">Tes Mikrofon (10d)</string>
+    <string name="voice_changer_testing_mic">Menguji… %1$dd</string>
+    <string name="voice_changer_reset">Atur Ulang</string>
+    <string name="voice_changer_remember_title">Ingat preset suara</string>
+    <string name="voice_changer_remember_summary">Pulihkan otomatis preset suara terakhir untuk setiap game</string>
+    <string name="per_app_voice_preset_title">Preset suara bawaan</string>
 </resources>

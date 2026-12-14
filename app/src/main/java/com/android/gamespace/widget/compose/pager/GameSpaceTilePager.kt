@@ -13,6 +13,7 @@ import com.android.gamespace.widget.tiles.TileType
 fun GameSpaceTilePager(
     selectedTiles: List<String>,
     modifier: Modifier = Modifier,
+    onTileClickOverride: ((TileType) -> Boolean)? = null,
 ) {
     val pages = remember(selectedTiles) {
         selectedTiles
@@ -27,6 +28,9 @@ fun GameSpaceTilePager(
         modifier = modifier.fillMaxWidth(),
         key = { it },
     ) { page ->
-        GameSpaceTilePage(tiles = pages.getOrNull(page).orEmpty())
+        GameSpaceTilePage(
+            tiles = pages.getOrNull(page).orEmpty(),
+            onTileClickOverride = onTileClickOverride,
+        )
     }
 }
