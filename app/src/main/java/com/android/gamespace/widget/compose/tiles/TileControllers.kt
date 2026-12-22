@@ -446,6 +446,10 @@ object TileControllerFactory {
                 context, type, appSettings, AppSettings.KEY_DANMAKU_NOTIFICATION_MODE,
                 { it.danmakuNotification }, { gameSession.setDanmakuNotification(it) },
             )
+            TileType.DISABLE_HEADS_UP -> settingToggle(
+                context, type, appSettings, AppSettings.KEY_HEADS_UP_DISABLE,
+                { it.disableHeadsUp }, { gameSession.setDisableHeadsUp(it) },
+            )
             TileType.VOICE_CHANGER -> VoiceChangerTileController(context, type)
         }
     }

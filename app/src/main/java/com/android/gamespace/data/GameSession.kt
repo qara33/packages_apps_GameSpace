@@ -65,7 +65,7 @@ class GameSession @Inject constructor(
         if (appSettings.noAutoBrightness) {
             systemSettings.autoBrightness = false
         }
-        if (appSettings.danmakuNotification) {
+        if (appSettings.danmakuNotification || appSettings.disableHeadsUp) {
             systemSettings.headsup = false
         }
         if (appSettings.noThreeScreenshot) {
@@ -81,7 +81,7 @@ class GameSession @Inject constructor(
         if (appSettings.noAutoBrightness) {
             orig.autoBrightness?.let { systemSettings.autoBrightness = it }
         }
-        if (appSettings.danmakuNotification) {
+        if (appSettings.danmakuNotification || appSettings.disableHeadsUp) {
             orig.headsup?.let { systemSettings.headsup = it }
         }
         if (appSettings.noThreeScreenshot) {
@@ -103,8 +103,22 @@ class GameSession @Inject constructor(
     fun setDanmakuNotification(enabled: Boolean) {
         if (appSettings.danmakuNotification == enabled) return
         appSettings.danmakuNotification = enabled
+        updateHeadsUpState()
+    }
+
+    /**
+     * Disables or re-enables system heads-up notifications while a game is running, from the panel.
+     * Restores the pre-game heads-up state when neither this tile nor Danmaku requires suppression.
+     */
+    fun setDisableHeadsUp(disabled: Boolean) {
+        if (appSettings.disableHeadsUp == disabled) return
+        appSettings.disableHeadsUp = disabled
+        updateHeadsUpState()
+    }
+
+    private fun updateHeadsUpState() {
         val saved = state ?: return
-        if (enabled) {
+        if (appSettings.danmakuNotification || appSettings.disableHeadsUp) {
             systemSettings.headsup = false
         } else {
             saved.headsup?.let { systemSettings.headsup = it }

@@ -30,6 +30,7 @@ enum class TileType(
     AUTO_SYNC("auto_sync", R.string.auto_sync_title, R.drawable.ic_sync),
     BYPASS_CHARGE("bypass_charge", R.string.bypass_charge_tile_title, R.drawable.ic_bypass_charge),
     DANMAKU("danmaku", R.string.notification_danmaku, R.drawable.ic_danmaku),
+    DISABLE_HEADS_UP("disable_heads_up", R.string.heads_up_tile_title, R.drawable.ic_heads_up_off),
     VOICE_CHANGER("voice_changer", R.string.voice_changer_title, R.drawable.ic_voice_changer);
 
     companion object {

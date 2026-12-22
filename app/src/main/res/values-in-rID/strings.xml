@@ -158,6 +158,7 @@
     <string name="notification_headsup">Notifikasi mengambang</string>
     <string name="notification_reticker">reTicker</string>
     <string name="notification_danmaku">Danmaku</string>
+    <string name="heads_up_tile_title">Matikan Heads-up</string>
     <string name="state_enabled">Diaktifkan</string>
     <string name="state_disabled">Dinonaktifkan</string>
     <string name="state_default">Bawaan</string>

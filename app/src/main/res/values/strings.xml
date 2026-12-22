@@ -227,6 +227,7 @@
      <string name="night_light_title">Night Light</string>
      <string name="auto_sync_title">Auto-sync</string>
      <string name="bypass_charge_tile_title">Bypass Charge</string>
+     <string name="heads_up_tile_title">No Heads-up</string>
 
      <!-- Music Control -->
      <string name="media_no_session">No media playing</string>
