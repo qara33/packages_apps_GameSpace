@@ -104,6 +104,7 @@ class GameBarService : Hilt_GameBarService() {
     private val firstPaint = Runnable { initActions() }
     private var shouldClose = false
     private var isGameStarting = false
+    private var recordingCallback: IRecordingCallback? = null
 
     private val recordingListener = object : FpsRecorder.Listener {
         override fun onStateChanged(recording: Boolean) {
@@ -222,6 +223,10 @@ class GameBarService : Hilt_GameBarService() {
 
     override fun onDestroy() {
         onGameLeave()
+        recordingCallback?.let { callback ->
+            runCatching { screenUtils.recorder?.removeRecordingCallback(callback) }
+            recordingCallback = null
+        }
         fpsRecorder.removeListener(recordingListener)
         danmakuService.destroy()
         super.onDestroy()
@@ -471,7 +476,10 @@ class GameBarService : Hilt_GameBarService() {
             return
         }
 
-        recorder.addRecordingCallback(object : IRecordingCallback.Stub() {
+        recordingCallback?.let { prev ->
+            runCatching { recorder.removeRecordingCallback(prev) }
+        }
+        val callback = object : IRecordingCallback.Stub() {
             override fun onRecordingStart() {
                 handler.post { actionRecorder.isSelected = true }
             }
@@ -479,11 +487,23 @@ class GameBarService : Hilt_GameBarService() {
             override fun onRecordingEnd() {
                 handler.post { actionRecorder.isSelected = false }
             }
-        })
+        }
+        recordingCallback = callback
+        runCatching {
+            recorder.addRecordingCallback(callback)
+            actionRecorder.isSelected = recorder.isRecording
+        }
 
         actionRecorder.setOnClickListener {
-            if (recorder.isStarting) return@setOnClickListener
-            if (!recorder.isRecording) recorder.startRecording() else recorder.stopRecording()
+            val currentRecorder = screenUtils.recorder ?: return@setOnClickListener
+            runCatching {
+                if (currentRecorder.isStarting) return@setOnClickListener
+                if (!currentRecorder.isRecording) {
+                    currentRecorder.startRecording()
+                } else {
+                    currentRecorder.stopRecording()
+                }
+            }
             barExpanded = false
         }
     }
