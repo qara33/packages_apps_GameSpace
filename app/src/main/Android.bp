@@ -27,7 +27,6 @@ android_app {
         "kotlinx-coroutines-android",
         "gson",
         "hilt_android",
-        "custom-preference",
         "androidx.compose.runtime_runtime",
         "androidx.compose.runtime_runtime-saveable",
         "androidx.compose.animation_animation",
