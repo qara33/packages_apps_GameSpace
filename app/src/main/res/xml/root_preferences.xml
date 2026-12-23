@@ -56,12 +56,12 @@
             android:summary="@string/auto_dnd_summary"
             android:title="@string/auto_dnd_title" />
 
-        <com.android.settings.custom.preference.SystemSettingSwitchPreference
+        <com.crdroid.settings.preferences.SystemSettingSwitchPreference
             android:key="gamespace_suppress_fullscreen_intent"
             android:summary="@string/suppress_fullscreen_intent_summary"
             android:title="@string/suppress_fullscreen_intent_title" />
 
-        <com.android.settings.custom.preference.SystemSettingSwitchPreference
+        <com.crdroid.settings.preferences.SystemSettingSwitchPreference
             android:key="bypass_charge_enabled"
             android:summary="@string/bypass_charge_enabled_title"
             android:title="@string/bypass_charge_enabled_summary"

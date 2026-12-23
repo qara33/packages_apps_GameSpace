@@ -60,12 +60,12 @@ class SystemSettings @Inject constructor(
 
     var threeScreenshot
         get() = Settings.System.getIntForUser(
-            resolver, Settings.System.THREE_FINGER_GESTURE, 0,
+            resolver, "three_finger_gesture", 0,
             UserHandle.USER_CURRENT
         ) == 1
         set(it) {
             Settings.System.putIntForUser(
-                resolver, Settings.System.THREE_FINGER_GESTURE,
+                resolver, "three_finger_gesture",
                 it.toInt(), UserHandle.USER_CURRENT
             )
         }
@@ -73,7 +73,7 @@ class SystemSettings @Inject constructor(
     var userGames
         get() =
             Settings.System.getStringForUser(
-                resolver, Settings.System.GAMESPACE_GAME_LIST,
+                resolver, "gamespace_game_list",
                 UserHandle.USER_CURRENT
             )
                 ?.split(";")
@@ -82,7 +82,7 @@ class SystemSettings @Inject constructor(
         set(games) {
             Settings.System.putStringForUser(
                 resolver,
-                Settings.System.GAMESPACE_GAME_LIST,
+                "gamespace_game_list",
                 if (games.isEmpty()) "" else
                     games.joinToString(";") { it.toString() },
                 UserHandle.USER_CURRENT
