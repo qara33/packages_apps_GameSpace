@@ -16,6 +16,7 @@
   -->
 <permissions>
     <privapp-permissions package="com.android.gamespace">
+        <permission name="android.permission.FORCE_STOP_PACKAGES" />
         <permission name="android.permission.GET_TASKS" />
         <permission name="android.permission.INTERACT_ACROSS_USERS" />
         <permission name="android.permission.MANAGE_GAME_MODE" />
