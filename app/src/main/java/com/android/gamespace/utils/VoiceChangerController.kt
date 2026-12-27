@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.abs
@@ -65,6 +66,8 @@ class VoiceChangerController @Inject constructor(
     private var activeTargetUid: Int = 0
     private var pausedForCall: Boolean = false
     private val previewRunning = AtomicBoolean(false)
+    private val previewGeneration = AtomicLong(0L)
+    @Volatile
     private var previewThread: Thread? = null
 
     fun onGameStart(packageName: String) {
@@ -130,6 +133,7 @@ class VoiceChangerController @Inject constructor(
 
     fun startMicPreview() {
         if (!previewRunning.compareAndSet(false, true)) return
+        val generation = previewGeneration.incrementAndGet()
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO)
             != PackageManager.PERMISSION_GRANTED
         ) {
@@ -142,6 +146,7 @@ class VoiceChangerController @Inject constructor(
         _previewRemainingSeconds.value = PREVIEW_DURATION_SEC
         _previewLevel.value = 0f
 
+        val previousThread = previewThread
         previewThread = Thread({
             Process.setThreadPriority(Process.THREAD_PRIORITY_URGENT_AUDIO)
             var recorder: AudioRecord? = null
@@ -149,6 +154,12 @@ class VoiceChangerController @Inject constructor(
             var aec: AcousticEchoCanceler? = null
             var ns: NoiseSuppressor? = null
             try {
+                if (previousThread != null && previousThread !== Thread.currentThread()) {
+                    runCatching { previousThread.join(250L) }
+                }
+                if (previewGeneration.get() != generation || !previewRunning.get()) {
+                    return@Thread
+                }
                 pushPreviewParameter(true)
 
                 val minRecBuf = AudioRecord.getMinBufferSize(
@@ -244,7 +255,9 @@ class VoiceChangerController @Inject constructor(
                 var firstChunk = true
                 var uiCounter = 0
 
-                while (previewRunning.get() && System.currentTimeMillis() < endTimeMs) {
+                while (previewRunning.get() && previewGeneration.get() == generation
+                    && System.currentTimeMillis() < endTimeMs
+                ) {
                     val read = recorder.read(buffer, 0, buffer.size, AudioRecord.READ_BLOCKING)
                     if (read > 0) {
                         if (firstChunk) {
@@ -286,18 +299,22 @@ class VoiceChangerController @Inject constructor(
                 runCatching { track?.flush() }
                 runCatching { track?.stop() }
                 runCatching { track?.release() }
-                pushPreviewParameter(false)
-                previewRunning.set(false)
-                _isPreviewing.value = false
-                _previewRemainingSeconds.value = 0
-                _previewLevel.value = 0f
+                // Only the owning preview session may reset shared state and disable preview param.
+                if (previewGeneration.get() == generation) {
+                    previewThread = null
+                    pushPreviewParameter(false)
+                    previewRunning.set(false)
+                    _isPreviewing.value = false
+                    _previewRemainingSeconds.value = 0
+                    _previewLevel.value = 0f
+                }
             }
         }, "VoiceChangerPreview").apply { start() }
     }
 
     fun stopMicPreview() {
+        previewGeneration.incrementAndGet()
         previewRunning.set(false)
-        previewThread = null
         if (_isPreviewing.value) {
             _isPreviewing.value = false
             _previewRemainingSeconds.value = 0
